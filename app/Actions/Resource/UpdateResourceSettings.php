@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Actions\Resource;
+namespace XBB\Actions\Resource;
 
-use App\Events\Resource\ResourceSettingsUpdated;
-use App\Models\Resource;
 use Illuminate\Support\Carbon;
+use XBB\Events\Resource\ResourceSettingsUpdated;
+use XBB\Models\Resource;
 
 class UpdateResourceSettings
 {

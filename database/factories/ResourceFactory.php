@@ -2,10 +2,10 @@
 
 namespace Database\Factories;
 
-use App\Models\Properties\ResourceType;
-use App\Models\Resource;
-use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use XBB\Models\Properties\ResourceType;
+use XBB\Models\Resource;
+use XBB\Models\User;
 
 class ResourceFactory extends Factory
 {

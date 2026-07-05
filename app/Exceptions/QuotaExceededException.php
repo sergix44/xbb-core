@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Exceptions;
+namespace XBB\Exceptions;
 
-use App\Support\Helpers;
 use RuntimeException;
+use XBB\Support\Helpers;
 
 class QuotaExceededException extends RuntimeException
 {

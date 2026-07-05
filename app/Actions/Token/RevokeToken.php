@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Actions\Token;
+namespace XBB\Actions\Token;
 
-use App\Events\Token\TokenRevoked;
-use App\Models\User;
 use Laravel\Sanctum\PersonalAccessToken;
+use XBB\Events\Token\TokenRevoked;
+use XBB\Models\User;
 
 class RevokeToken
 {

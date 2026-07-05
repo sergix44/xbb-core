@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Actions\Integration;
+namespace XBB\Actions\Integration;
 
-use App\Actions\Token\IssueIntegrationToken;
-use App\Models\User;
 use Illuminate\Support\Str;
+use XBB\Actions\Token\IssueIntegrationToken;
+use XBB\Models\User;
 
 class GenerateSharexConfig
 {

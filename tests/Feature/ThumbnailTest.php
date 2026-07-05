@@ -1,7 +1,7 @@
 <?php
 
-use App\Models\Resource;
 use Illuminate\Support\Facades\Storage;
+use XBB\Models\Resource;
 
 beforeEach(function () {
     Storage::fake();

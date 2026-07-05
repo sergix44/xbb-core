@@ -1,11 +1,11 @@
 <?php
 
-use App\Livewire\User\Profile;
-use App\Models\Resource;
-use App\Models\User;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\PersonalAccessToken;
 use Livewire\Livewire;
+use XBB\Livewire\User\Profile;
+use XBB\Models\Resource;
+use XBB\Models\User;
 
 beforeEach(function () {
     Storage::fake();

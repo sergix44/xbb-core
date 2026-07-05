@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Actions\Resource\Previews;
+namespace XBB\Actions\Resource\Previews;
 
-use App\Models\Resource;
 use SergiX44\ImageZen\Image;
+use XBB\Models\Resource;
 
 interface PreviewGenerator
 {

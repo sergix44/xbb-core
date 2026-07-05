@@ -1,12 +1,13 @@
 <?php
 
-use App\Actions\Admin\CreateUser;
-use App\Installer\Actions\FinalizeInstallation;
-use App\Installer\Exceptions\InstallationException;
-use App\Installer\Livewire\Installer;
-use App\Installer\Support\InstallationState;
-use App\Models\User;
 use Livewire\Livewire;
+use Livewire\Mechanisms\HandleRequests\EndpointResolver;
+use XBB\Actions\Admin\CreateUser;
+use XBB\Installer\Actions\FinalizeInstallation;
+use XBB\Installer\Exceptions\InstallationException;
+use XBB\Installer\Livewire\Installer;
+use XBB\Installer\Support\InstallationState;
+use XBB\Models\User;
 
 /**
  * Boot the app as "not yet installed". The route guard checks the state per
@@ -37,6 +38,40 @@ describe('installer gating', function () {
         config(['app.installed' => true]);
 
         $this->get(route('installer.index'))->assertRedirect(route('login'));
+    });
+
+    it('rejects a stale installer snapshot replayed against the Livewire update endpoint after install completes', function () {
+        markNotInstalled();
+
+        $html = $this->get(route('installer.index'))->getContent();
+
+        $snapshot = htmlspecialchars_decode(
+            str($html)->betweenFirst('wire:snapshot="', '"')->toString(),
+            ENT_QUOTES | ENT_SUBSTITUTE,
+        );
+
+        config(['app.installed' => true]);
+
+        $replay = fn (string $method) => $this->postJson(EndpointResolver::updatePath(), [
+            'components' => [[
+                'snapshot' => $snapshot,
+                'updates' => [
+                    'name' => 'Attacker',
+                    'email' => 'attacker@evil.test',
+                    'password' => 'AttackerPass123!',
+                    'password_confirmation' => 'AttackerPass123!',
+                    'dbConnectionVerified' => true,
+                ],
+                'calls' => [
+                    ['path' => '', 'method' => $method, 'params' => []],
+                ],
+            ]],
+        ], ['X-Livewire' => 'true']);
+
+        $replay('testDatabase')->assertRedirect(route('login'));
+        $replay('install')->assertRedirect(route('login'));
+
+        expect(User::query()->where('email', 'attacker@evil.test')->exists())->toBeFalse();
     });
 });
 
@@ -97,7 +132,7 @@ describe('installer step validation', function () {
 
     it('validates the administrator account', function () {
         Livewire::test(Installer::class)
-            ->set('step', 4)
+            ->set('step', 5)
             ->set('name', '')
             ->set('email', 'not-an-email')
             ->set('password', 'short')
@@ -108,7 +143,7 @@ describe('installer step validation', function () {
 
     it('requires matching password confirmation', function () {
         Livewire::test(Installer::class)
-            ->set('step', 4)
+            ->set('step', 5)
             ->set('name', 'Admin')
             ->set('email', 'admin@example.com')
             ->set('password', 'password123')
@@ -119,7 +154,7 @@ describe('installer step validation', function () {
 
     it('skips legacy validation when import is disabled', function () {
         Livewire::test(Installer::class)
-            ->set('step', 5)
+            ->set('step', 6)
             ->set('importLegacy', false)
             ->call('nextStep')
             ->assertHasNoErrors();
@@ -127,11 +162,30 @@ describe('installer step validation', function () {
 
     it('requires legacy fields when import is enabled', function () {
         Livewire::test(Installer::class)
-            ->set('step', 5)
+            ->set('step', 6)
             ->set('importLegacy', true)
             ->set('legacyDriver', 'mysql')
             ->call('nextStep')
             ->assertHasErrors(['legacyStoragePath', 'legacyDbDatabase', 'legacyDbUsername']);
+    });
+
+    it('advances past the queue step and defaults to a background worker', function () {
+        Livewire::test(Installer::class)
+            ->set('step', 4)
+            ->assertSet('useSyncQueue', false)
+            ->assertSee('queue:work')
+            ->assertSee('xbackbone-worker')
+            ->assertDontSee('Synchronous processing enabled')
+            ->call('nextStep')
+            ->assertHasNoErrors()
+            ->assertSet('step', 5);
+    });
+
+    it('shows a warning when the operator opts out of a queue worker', function () {
+        Livewire::test(Installer::class)
+            ->set('step', 4)
+            ->set('useSyncQueue', true)
+            ->assertSee('Synchronous processing enabled');
     });
 });
 
@@ -194,7 +248,43 @@ describe('installer finalize wiring', function () {
         expect($spy->received['appUrl'])->toBe('https://files.example.com')
             ->and($spy->received['database']['driver'])->toBe('sqlite')
             ->and($spy->received['admin']['email'])->toBe('admin@example.com')
+            ->and($spy->received['queue']['sync'])->toBeFalse()
             ->and($spy->received['import'])->toBeNull();
+    });
+
+    it('passes the synchronous queue choice through to finalize', function () {
+        $spy = new class(app(CreateUser::class)) extends FinalizeInstallation
+        {
+            /** @var array<string, mixed> */
+            public array $received = [];
+
+            public function __invoke(array $payload): User
+            {
+                $this->received = $payload;
+
+                return User::factory()->create();
+            }
+        };
+
+        app()->instance(FinalizeInstallation::class, $spy);
+
+        Livewire::test(Installer::class)
+            ->set('appUrl', 'https://files.example.com')
+            ->set('dbDriver', 'sqlite')
+            ->set('dbSqlitePath', '/tmp/xbb.db')
+            ->set('dbConnectionVerified', true)
+            ->set('storageDriver', 'local')
+            ->set('localRoot', storage_path('app'))
+            ->set('useSyncQueue', true)
+            ->set('name', 'Admin')
+            ->set('email', 'admin@example.com')
+            ->set('password', 'password123')
+            ->set('password_confirmation', 'password123')
+            ->set('importLegacy', false)
+            ->call('install')
+            ->assertRedirect(route('login'));
+
+        expect($spy->received['queue']['sync'])->toBeTrue();
     });
 
     it('jumps back to the offending step when finalize fails', function () {

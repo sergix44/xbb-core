@@ -1,10 +1,10 @@
 <?php
 
-use App\Livewire\User\Profile;
-use App\Models\Properties\ResourceType;
-use App\Models\Resource;
-use App\Models\User;
 use Livewire\Livewire;
+use XBB\Livewire\User\Profile;
+use XBB\Models\Properties\ResourceType;
+use XBB\Models\Resource;
+use XBB\Models\User;
 
 test('the profile header aggregates real statistics for the authenticated user', function () {
     $user = User::factory()->create();

@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Actions\Admin;
+namespace XBB\Actions\Admin;
 
-use App\Support\Updater;
 use Illuminate\Support\Facades\Process;
 use RuntimeException;
+use XBB\Support\Updater;
 
 use function Illuminate\Support\php_binary;
 

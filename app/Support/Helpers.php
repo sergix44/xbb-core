@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Support;
+namespace XBB\Support;
 
-use App\Models\User;
 use Laravel\Pennant\Feature;
+use XBB\Models\User;
 
 class Helpers
 {

@@ -1,9 +1,7 @@
 <?php
 
-namespace App\Models;
+namespace XBB\Models;
 
-use App\Models\Properties\ResourceType;
-use App\Models\Properties\UserStatus;
 use Illuminate\Auth\MustVerifyEmail as ImplementMustVerifyEmail;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,6 +11,8 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Passkeys\Contracts\PasskeyUser;
 use Laravel\Passkeys\PasskeyAuthenticatable;
 use Laravel\Sanctum\HasApiTokens;
+use XBB\Models\Properties\ResourceType;
+use XBB\Models\Properties\UserStatus;
 
 /**
  * @property UserStatus $status
@@ -64,7 +64,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
-     * @return HasMany<\App\Models\Resource, $this>
+     * @return HasMany<\XBB\Models\Resource, $this>
      */
     public function resources(): HasMany
     {

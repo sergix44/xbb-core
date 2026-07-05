@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Livewire\Admin;
+namespace XBB\Livewire\Admin;
 
-use App\Actions\Admin\CheckForUpdate;
-use App\Support\Updater;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Process;
 use Livewire\Component;
 use Mary\Traits\Toast;
+use XBB\Actions\Admin\CheckForUpdate;
+use XBB\Support\Updater;
 
 use function Illuminate\Support\php_binary;
 

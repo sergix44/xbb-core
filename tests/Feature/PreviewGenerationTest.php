@@ -1,14 +1,14 @@
 <?php
 
-use App\Actions\Resource\Previews\VideoFramePreviewGenerator;
-use App\Jobs\GenerateResourcePreview;
-use App\Models\Properties\ResourceType;
-use App\Models\Resource;
-use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use XBB\Actions\Resource\Previews\VideoFramePreviewGenerator;
+use XBB\Jobs\GenerateResourcePreview;
+use XBB\Models\Properties\ResourceType;
+use XBB\Models\Resource;
+use XBB\Models\User;
 
 beforeEach(function () {
     Storage::fake();

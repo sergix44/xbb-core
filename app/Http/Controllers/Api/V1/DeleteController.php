@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Http\Controllers\Api\V1;
+namespace XBB\Http\Controllers\Api\V1;
 
-use App\Actions\Resource\DeleteResource;
-use App\Http\Controllers\Controller;
-use App\Models\Resource;
 use Illuminate\Http\Response;
+use XBB\Actions\Resource\DeleteResource;
+use XBB\Http\Controllers\Controller;
+use XBB\Models\Resource;
 
 class DeleteController extends Controller
 {

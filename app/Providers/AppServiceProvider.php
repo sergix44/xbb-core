@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Providers;
+namespace XBB\Providers;
 
-use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Pennant\Feature;
 use Sqids\Sqids;
+use XBB\Models\User;
 
 class AppServiceProvider extends ServiceProvider
 {

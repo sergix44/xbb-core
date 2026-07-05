@@ -1,8 +1,8 @@
 <?php
 
-use App\Livewire\User\Profile;
-use App\Models\User;
 use Livewire\Livewire;
+use XBB\Livewire\User\Profile;
+use XBB\Models\User;
 
 test('an invalid email surfaces a validation error', function () {
     $user = User::factory()->create();

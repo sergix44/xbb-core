@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Events\Token;
+namespace XBB\Events\Token;
 
-use App\Models\User;
 use Laravel\Sanctum\PersonalAccessToken;
+use XBB\Models\User;
 
 class TokenCreated
 {

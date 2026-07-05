@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Actions\Token;
+namespace XBB\Actions\Token;
 
-use App\Events\Token\TokenCreated;
-use App\Models\User;
 use Laravel\Sanctum\NewAccessToken;
+use XBB\Events\Token\TokenCreated;
+use XBB\Models\User;
 
 class IssueIntegrationToken
 {

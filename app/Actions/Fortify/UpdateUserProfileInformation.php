@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Actions\Fortify;
+namespace XBB\Actions\Fortify;
 
-use App\Events\User\UserProfileUpdated;
-use App\Models\User;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Laravel\Fortify\Contracts\UpdatesUserProfileInformation;
+use XBB\Events\User\UserProfileUpdated;
+use XBB\Models\User;
 
 class UpdateUserProfileInformation implements UpdatesUserProfileInformation
 {

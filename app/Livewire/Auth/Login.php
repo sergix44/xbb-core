@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Livewire\Auth;
+namespace XBB\Livewire\Auth;
 
-use App\Livewire\Forms\LoginForm;
 use Laravel\Fortify\Fortify;
 use Livewire\Component;
 use Mary\Traits\Toast;
+use XBB\Livewire\Forms\LoginForm;
 
 class Login extends Component
 {

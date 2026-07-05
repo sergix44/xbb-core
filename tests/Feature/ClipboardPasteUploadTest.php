@@ -1,8 +1,8 @@
 <?php
 
-use App\Livewire\Dashboard;
-use App\Models\User;
 use Livewire\Livewire;
+use XBB\Livewire\Dashboard;
+use XBB\Models\User;
 
 test('the upload drawer wires a clipboard paste handler that opens the drawer and uploads', function () {
     $this->actingAs(User::factory()->create());
