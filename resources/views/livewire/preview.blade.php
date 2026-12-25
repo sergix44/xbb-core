@@ -6,6 +6,9 @@
         @else
             <x-button label="Download" icon="o-cloud-arrow-down" class="btn-sm btn-soft btn-info" link="{{ $resource->download_url }}" external no-wire-navigate/>
             <x-button label="Original" icon="o-eye" class="btn-sm btn-soft" link="{{ $resource->raw_url }}" external no-wire-navigate/>
+            @if($this->canEdit && ! $this->editing)
+                <x-button label="Edit" icon="o-pencil-square" class="btn-sm btn-soft btn-primary" link="{{ route('preview', ['resource' => $resource->code, 'edit' => 1]) }}"/>
+            @endif
         @endif
     @endunless
 @endsection
@@ -32,6 +35,36 @@
                         <x-button label="Unlock" icon="o-lock-open" type="submit" class="btn-primary" spinner="unlock"/>
                     </x-slot:actions>
                 </x-form>
+            </div>
+        </div>
+    </div>
+@elseif($this->editing)
+    {{-- Paste editor: the text is passed to savePaste() instead of being bound to a
+         property, so that a large paste is not sent a second time in the snapshot. --}}
+    <div class="card bg-base-100 w-full shadow-sm"
+         x-data="{ content: @js($resource->data), saving: false,
+                   init() {
+                       // Filling in the text leaves the cursor behind it; start at the top instead.
+                       this.$nextTick(() => { this.$refs.editor.setSelectionRange(0, 0); this.$refs.editor.scrollTop = 0 });
+                   },
+                   async save() {
+                       if (this.saving || ! this.content.trim()) return;
+                       this.saving = true;
+                       try { await $wire.savePaste(this.content) } finally { this.saving = false }
+                   } }">
+        <div class="card-body gap-4">
+            <h2 class="card-title break-all">{{ $resource->display_name }}</h2>
+            <textarea x-ref="editor" x-model="content" autofocus spellcheck="false" aria-label="{{ __('Content') }}"
+                      class="textarea w-full min-h-[calc(100dvh-18rem)] font-mono text-sm leading-relaxed"
+                      x-on:keydown.ctrl.enter="save()"
+                      x-on:keydown.meta.enter="save()"></textarea>
+            @error('content')
+                <p class="text-error text-sm">{{ $message }}</p>
+            @enderror
+            <div class="flex justify-end gap-2">
+                <x-button label="Cancel" link="{{ $resource->preview_ext_url }}"/>
+                <x-button label="Save" icon="o-check-circle" class="btn-primary"
+                          x-bind:disabled="saving || ! content.trim()" x-on:click="save()"/>
             </div>
         </div>
     </div>
@@ -106,7 +139,7 @@
                         @php($lineCount = max(1, substr_count($text, "\n") + (str_ends_with($text, "\n") ? 0 : 1)))
                         <div x-ref="media"
                              class="w-full rounded-box shadow-sm overflow-hidden bg-base-100">
-                            <div x-data="codeHighlighter('{{ $resource->extension }}')"
+                            <div x-data="codeHighlighter(@js($resource->extension))"
                                  class="flex items-start overflow-y-auto max-h-[calc(100dvh-8rem)] font-mono text-sm leading-relaxed">
                                 <div aria-hidden="true"
                                      class="shrink-0 select-none py-4 pl-4 pr-3 text-right tabular-nums opacity-40 border-r border-base-content/10">
