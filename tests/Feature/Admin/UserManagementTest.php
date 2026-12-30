@@ -217,3 +217,47 @@ test('the last administrator cannot be demoted', function () {
 
     expect($admin->fresh()->is_admin)->toBeTrue();
 });
+
+test('the last administrator who can sign in cannot be disabled', function () {
+    $admin = User::factory()->admin()->create();
+    User::factory()->admin()->disabled()->create();
+
+    $this->actingAs($admin);
+
+    Livewire::test(UserManagement::class)
+        ->call('openEdit', $admin->id)
+        ->set('status', UserStatus::DISABLED->value)
+        ->call('saveUser');
+
+    expect($admin->fresh()->status)->toBe(UserStatus::ENABLED);
+});
+
+test('an administrator can be disabled while another one can sign in', function () {
+    $this->actingAs(User::factory()->admin()->create());
+    $other = User::factory()->admin()->create();
+
+    Livewire::test(UserManagement::class)
+        ->call('openEdit', $other->id)
+        ->set('status', UserStatus::DISABLED->value)
+        ->call('saveUser');
+
+    expect($other->fresh()->status)->toBe(UserStatus::DISABLED);
+});
+
+test('an admin can reset two-factor login for a user who is locked out', function () {
+    $admin = User::factory()->admin()->create();
+    $user = User::factory()->withTwoFactor()->create();
+    $this->actingAs($admin);
+
+    Livewire::test(UserManagement::class)
+        ->assertSee('Reset two-factor')
+        ->call('resetTwoFactor', $user->id)
+        ->assertDontSee('Reset two-factor');
+
+    expect($user->refresh()->hasEnabledTwoFactorAuthentication())->toBeFalse();
+    $this->assertDatabaseHas('activity_log', [
+        'description' => 'user.two_factor_disabled',
+        'subject_id' => $user->id,
+        'causer_id' => $admin->id,
+    ]);
+});

@@ -6,6 +6,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Fortify\Actions\DisableTwoFactorAuthentication;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -141,9 +142,11 @@ class UserManagement extends Component
         } else {
             $user = User::query()->findOrFail($this->editingId);
 
-            // Demoting the only administrator would lock everyone out of the admin area.
-            if ($user->is_admin && ! $this->isAdmin && $this->isLastAdmin($user)) {
-                $this->error(__('You cannot remove the last administrator.'));
+            $staysAdmin = $this->isAdmin && $attributes['status'] !== UserStatus::DISABLED;
+
+            // Without an administrator who can sign in, everyone is locked out of the admin area.
+            if (! $staysAdmin && $this->isLastAdmin($user)) {
+                $this->error(__('You cannot demote or disable the last administrator.'));
 
                 return;
             }
@@ -156,6 +159,18 @@ class UserManagement extends Component
         unset($this->users);
 
         $this->success($message);
+    }
+
+    /**
+     * Turn two-factor login off for a user who lost both the phone and the recovery codes.
+     */
+    public function resetTwoFactor(int $id, DisableTwoFactorAuthentication $disable): void
+    {
+        $disable(User::query()->findOrFail($id));
+
+        unset($this->users);
+
+        $this->success(__('Two-factor login turned off for this user.'));
     }
 
     public function confirmDelete(int $id): void
@@ -219,10 +234,15 @@ class UserManagement extends Component
     }
 
     /**
-     * Whether the given user is the last remaining administrator.
+     * Whether the given user is an administrator and no other one can sign in.
      */
     private function isLastAdmin(User $user): bool
     {
-        return $user->is_admin && User::query()->where('is_admin', true)->count() <= 1;
+        return $user->is_admin
+            && User::query()
+                ->where('is_admin', true)
+                ->whereNot('status', UserStatus::DISABLED)
+                ->whereKeyNot($user->id)
+                ->doesntExist();
     }
 }
